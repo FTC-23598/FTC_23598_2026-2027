@@ -10,7 +10,7 @@ public class Conveyor {
 
     public void init(HardwareMap hwMap) {
         conveyorServo = hwMap.get(CRServo.class, "conveyor_servo");
-        conveyorMotor = hwMap.get(DcMotor.class, "intake_motor");
+        conveyorMotor = hwMap.get(DcMotor.class, "conveyor_motor");
     }
     //Specifically powers the Conveyor motor
     public void setPowerConveyorMotor(double power) {conveyorMotor.setPower(power);}

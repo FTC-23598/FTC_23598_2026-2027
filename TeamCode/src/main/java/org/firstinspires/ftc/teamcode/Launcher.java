@@ -8,7 +8,7 @@ public class Launcher {
     public DcMotorEx LauncherMotor;
 
     public void init(HardwareMap hwMap) {
-        LauncherMotor = hwMap.get(DcMotorEx.class, "launcher_motor");
+        LauncherMotor = hwMap.get(DcMotorEx.class, "launcher");
         //Sets in velocity mode
         LauncherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         LauncherMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5)); //Should be changed
