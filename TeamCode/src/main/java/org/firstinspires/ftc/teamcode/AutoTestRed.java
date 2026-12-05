@@ -9,6 +9,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.api.PoseFactory;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -19,19 +20,17 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous public class AutoTest extends OpMode{
+@Autonomous public class AutoTestRed extends OpMode{
     private Follower follower; // What make the robot follow the path
     private final PoseFactory PFDeg = PoseFactory.degrees(); // Lets us define angles more simply.
     private DcMotorEx launcher = null;
     private CRServo windmillServo = null;
+    private DcMotor intake = null;
 
-    //This variable shows the desired launch RPM when shooting
-    //Field offset is 15.6 inches
-    private final Pose startPoseLaunchOne = PFDeg.of(56, 8, 90); // Starting position for LaunchOne (Should be changed)
-    private final Pose controlPoseLaunchOne = PFDeg.of(8.82, 29.92, 90); // Point which you base the vertex of your curve on for LaunchOne (Should be changed)
-    private final Pose endPoseLaunchOne = PFDeg.of(56.3, 48, 90); // Ending Position for LaunchOne (Should be changed)
+    private final Pose startPoseLaunchOne = PFDeg.of(42.7302, 11.533, 62); // Starting position for LaunchOne (Should be changed)
+    private final Pose endPoseLaunchOne = PFDeg.of(11.4274, 47.3663, 180); // Ending Position for LaunchOne (Should be changed)
     private Path LaunchOne() { // This our first launching path
-        return Paths.curve(startPoseLaunchOne, controlPoseLaunchOne, endPoseLaunchOne).constant(endPoseLaunchOne);
+        return Paths.line(startPoseLaunchOne, endPoseLaunchOne).linear(startPoseLaunchOne, endPoseLaunchOne);
     }
     private Command AutoRoutine() {
         return sequential(
@@ -40,8 +39,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
                         follow(follower, LaunchOne())
                 ),
                 instant(() -> windmillServo.setPower(-1)),
+                instant(() -> intake.setPower(-1)),
                 waitMs(4000),
                 instant(() -> windmillServo.setPower(0)),
+                instant(() -> intake.setPower(0)),
                 instant(() -> launcher.setVelocity(0))
         );
     }
@@ -53,6 +54,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         follower.update();
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        intake = hardwareMap.get(DcMotor.class, "intake");
     }
     @Override public void start() { // Where we play our auto routine
         schedule(AutoRoutine());
