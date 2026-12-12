@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.parallel;
@@ -26,6 +27,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
     private DcMotorEx launcher = null;
     private CRServo windmillServo = null;
     private DcMotor intake = null;
+    private CRServo rightIntakeServo = null;
+    private CRServo leftIntakeServo = null;
 
     private final Pose startPoseLaunchOne = PFDeg.of(42.7302, 11.533, 62); // Starting position for LaunchOne (Should be changed)
     private final Pose endPoseLaunchOne = PFDeg.of(11.4274, 47.3663, 180); // Ending Position for LaunchOne (Should be changed)
@@ -34,13 +37,17 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
     }
     private Command AutoRoutine() {
         return sequential(
-                parallel(
-                        instant(() -> launcher.setVelocity(1250)),
-                        follow(follower, LaunchOne())
-                ),
+                instant(() -> launcher.setVelocity(1250)),
                 instant(() -> windmillServo.setPower(-1)),
+                waitMs(2000),
+                instant(() -> windmillServo.setPower(0)),
+                follow(follower, LaunchOne()),
+                instant(() -> leftIntakeServo.setPower(1)),
+                instant(() -> rightIntakeServo.setPower(1)),
                 instant(() -> intake.setPower(-1)),
-                waitMs(4000),
+                waitMs(2500),
+                instant(() -> leftIntakeServo.setPower(0)),
+                instant(() -> rightIntakeServo.setPower(0)),
                 instant(() -> windmillServo.setPower(0)),
                 instant(() -> intake.setPower(0)),
                 instant(() -> launcher.setVelocity(0))
@@ -55,6 +62,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
         intake = hardwareMap.get(DcMotor.class, "intake");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "leftIntakeServo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "rightIntakeServo");
+        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     @Override public void start() { // Where we play our auto routine
         schedule(AutoRoutine());

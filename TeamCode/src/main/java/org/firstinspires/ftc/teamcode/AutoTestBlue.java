@@ -19,7 +19,8 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous public class AutoTestBlue extends OpMode{
+@Autonomous public class AutoTestBlue
+        extends OpMode{
     private Follower follower; // What make the robot follow the path
     private final PoseFactory PFDeg = PoseFactory.degrees(); // Lets us define angles more simply.
     private DcMotorEx launcher = null;

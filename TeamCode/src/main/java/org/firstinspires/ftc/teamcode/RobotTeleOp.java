@@ -17,11 +17,8 @@ public class RobotTeleOp extends LinearOpMode {
     Launcher Launcher = new Launcher();
     private final PoseFactory PFDeg = PoseFactory.degrees();
 
-    public void runOpMode() {
 
-        Follower follower = Constants.create(hardwareMap);
-        follower.setPose(PFDeg.of(0, 0, 0));
-        follower.update();
+    public void runOpMode() {
         // VARIABLES
 
         //This variable shows the desired launch RPM when shooting
@@ -40,6 +37,16 @@ public class RobotTeleOp extends LinearOpMode {
         Conveyor.init(hardwareMap);
         Launcher.init(hardwareMap);
 
+        /*
+        Limelight3A limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(0);
+        limelight.start();
+        limelight.setPollRateHz(100);
+         */
+        Follower follower = Constants.create(hardwareMap);
+        follower.setPose(PFDeg.of(0, 0, 0));
+        follower.update();
+
         //This shows the status of our robot
         //On-screen instructions
         telemetry.addLine("The left joystick sets the robot direction");
@@ -54,6 +61,9 @@ public class RobotTeleOp extends LinearOpMode {
         while (opModeIsActive()) {
 
             //VARIABLES
+            double forward = -gamepad1.left_stick_y;
+            double strafe = -gamepad1.left_stick_x;
+            double turn = -gamepad1.right_stick_x;
 
             // This variable uses both the triggers to intake, outtake, and move the pollen farther out or in.
             // The special thing about this is that you can control how much power you want to use since we use analog triggers.
@@ -76,18 +86,22 @@ public class RobotTeleOp extends LinearOpMode {
             lastButtonState = currentButtonState;
             //When the right bumper is pressed, you start to spinning the launcher up, if the right bumper isn't pressed or pressed again, then it stops spinning up
             if (setLaunch) {
-                Launcher.setVelocityLauncherMotor(LAUNCHERTARGETVELOCITY);
+                Launcher.setVelocityLauncherMotor_One(LAUNCHERTARGETVELOCITY);
+                Launcher.setVelocityLauncherMotor_Two(LAUNCHERTARGETVELOCITY);
             } else {
-                Launcher.setVelocityLauncherMotor(0);
+                Launcher.setVelocityLauncherMotor_One(0);
+                Launcher.setVelocityLauncherMotor_Two(0);
             }
             //When the Launcher reaches the desired velocity and the designated button is pressed, it uses the allow() method to let the balls shoot.
             //Because of our drum design, we'll also empty out the whole entire system by setting the conveyor motor power to 1 which feeds all balls into the conveyor.
-            if (gamepad1.b && Launcher.getVelocityLauncher() > LAUNCHERMINVELOCITY) {
-                Conveyor.allow();
+            if (gamepad1.b && Launcher.getVelocityLauncher_One() > LAUNCHERMINVELOCITY && Launcher.getVelocityLauncher_Two() > LAUNCHERMINVELOCITY) {
+                Conveyor.allow_one();
+                Conveyor.allow_two();
                 Conveyor.setPowerConveyorMotor(1);
                 Intake.setPowerIntakeMotor(0);
             } else {
-                Conveyor.deny();
+                Conveyor.deny_one();
+                Conveyor.deny_two();
                 Conveyor.setPowerConveyorMotor(intakeConveyorPower);
                 Intake.setPowerIntakeMotor(intakeConveyorPower);
             }
@@ -98,21 +112,31 @@ public class RobotTeleOp extends LinearOpMode {
                     Pose currentPose = follower.pose();
                     follower.setPose(new Pose(currentPose.x(), currentPose.y(), 0));
                 }
-                //-gamepad1.left_stick_y is used for forward and backward, gamepad1.left_stick_x is used for left and right, gamepad1.right_stick_x is used for rotating
+                /*
+                if (gamepad1.left_bumper) {
+                    LLResult result = limelight.getLatestResult();
+
+                    if (result != null && result.isValid()) {
+                        double tx = result.getTx();
+                        // Moves the robot to cancel offset
+                        strafe = tx * kP_STRAFE;
+                    }
+                }
+                 */
                     DrivePowers powers = ManualDrive.fieldCentric(
-                            -gamepad1.left_stick_y,
-                            gamepad1.left_stick_x,
-                            gamepad1.right_stick_x,
+                            forward,
+                            strafe,
+                            turn,
                             follower.pose().heading()
                     );
                     follower.manual(powers);
                     follower.update();
                     telemetry.addData("Intaking", intakeConveyorPower > 0);
                     telemetry.addData("Outtaking", intakeConveyorPower < 0);
-                    telemetry.addData("Launcher RPM", Launcher.getVelocityLauncher());
-                    telemetry.addData("Ready to Shoot", Launcher.getVelocityLauncher() > LAUNCHERMINVELOCITY);
+                    telemetry.addData("Launcher RPM", Launcher.getVelocityLauncher_One());
+                    telemetry.addData("Ready to Shoot (True means yes)", Launcher.getVelocityLauncher_One() > LAUNCHERMINVELOCITY);
                     telemetry.addData("Conveyor Intaking", intakeConveyorPower > 0);
-                    telemetry.addData("Conveyor Outtaking", intakeConveyorPower < 0);
+                    telemetry.addData("Conveyor Outtaking", intakeConveyorPower  < 0);
                     telemetry.update();
                 // TODOS (DONE)
 
